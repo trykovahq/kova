@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kova — Deep Focus & Tasks</title>
+  <style>
+    :root { --bg: #0f1115; --card: #181b22; --accent: #6366f1; --text: #f3f4f6; --muted: #9ca3af; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); display: flex; justify-content: center; padding: 20px; }
+    .app { width: 100%; max-width: 440px; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    h1 { font-size: 1.5rem; margin: 0; letter-spacing: -0.5px; }
+    .badge { background: rgba(99,102,241,0.15); color: #818cf8; padding: 4px 10px; border-radius: 99px; font-size: 0.75rem; font-weight: 600; }
+    .card { background: var(--card); border-radius: 16px; padding: 24px; margin-bottom: 16px; border: 1px solid #262a34; }
+    .timer { font-size: 3.5rem; font-weight: 700; text-align: center; margin: 10px 0 20px; font-variant-numeric: tabular-nums; }
+    .controls { display: flex; gap: 10px; justify-content: center; }
+    button { border: none; border-radius: 10px; padding: 12px 20px; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    .primary { background: var(--accent); color: white; flex: 1; }
+    .secondary { background: #262a34; color: var(--text); }
+    .task-input { display: flex; gap: 8px; margin-bottom: 16px; }
+    input { flex: 1; background: #0f1115; border: 1px solid #262a34; color: white; padding: 12px; border-radius: 10px; font-size: 0.95rem; outline: none; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #12151b; border-radius: 10px; margin-bottom: 8px; }
+    li.done span { text-decoration: line-through; color: var(--muted); }
+    .del { background: transparent; color: #ef4444; padding: 4px 8px; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Kova</h1>
+      <span class="badge">v1.0 • Focus</span>
+    </header>
+    <div class="card">
+      <div style="text-align:center; color:var(--muted); font-size:0.85rem;">DEEP FOCUS SESSION</div>
+      <div class="timer" id="display">25:00</div>
+      <div class="controls">
+        <button class="primary" id="startBtn" onclick="toggleTimer()">Start Focus</button>
+        <button class="secondary" onclick="resetTimer()">Reset</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="task-input">
+        <input type="text" id="taskInput" placeholder="What are you working on?" />
+        <button class="primary" style="flex:0;" onclick="addTask()">Add</button>
+      </div>
+      <ul id="taskList"></ul>
+    </div>
+  </div>
+  <script>
+    let time = 25 * 60, timer = null;
+    function updateDisplay() {
+      const m = String(Math.floor(time / 60)).padStart(2, '0');
+      const s = String(time % 60).padStart(2, '0');
+      document.getElementById('display').textContent = `${m}:${s}`;
+    }
+    function toggleTimer() {
+      const btn = document.getElementById('startBtn');
+      if (timer) { clearInterval(timer); timer = null; btn.textContent = 'Resume'; }
+      else {
+        btn.textContent = 'Pause';
+        timer = setInterval(() => {
+          if (time > 0) { time--; updateDisplay(); }
+          else { clearInterval(timer); timer = null; alert('Focus session complete!'); resetTimer(); }
+        }, 1000);
+      }
+    }
+    function resetTimer() { clearInterval(timer); timer = null; time = 25 * 60; updateDisplay(); document.getElementById('startBtn').textContent = 'Start Focus'; }
+    function addTask() {
+      const input = document.getElementById('taskInput');
+      if (!input.value.trim()) return;
+      const li = document.createElement('li');
+      li.innerHTML = `<span onclick="this.parentElement.classList.toggle('done')" style="cursor:pointer;flex:1;">${input.value}</span><button class="del" onclick="this.parentElement.remove()">✕</button>`;
+      document.getElementById('taskList').appendChild(li);
+      input.value = '';
+    }
+  </script>
+</body>
+</html>
