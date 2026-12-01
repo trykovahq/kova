@@ -18,10 +18,18 @@
     button { border: none; border-radius: 10px; padding: 12px 20px; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: 0.2s; }
     .primary { background: var(--accent); color: white; flex: 1; }
     .secondary { background: #262a34; color: var(--text); }
+    .modes { display: flex; gap: 8px; margin: 12px 0 4px; }
+    .mode { flex: 1; background: #12151b; color: var(--muted); padding: 10px 6px; font-size: 0.8rem; border: 1px solid #262a34; }
+    .mode.active { background: rgba(99,102,241,0.2); color: #a5b4fc; border-color: var(--accent); }
+    .stats { display: flex; gap: 12px; }
+    .stat { flex: 1; background: #12151b; border-radius: 12px; padding: 14px; text-align: center; }
+    .stat-value { font-size: 1.6rem; font-weight: 700; }
+    .stat-label { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
     .task-input { display: flex; gap: 8px; margin-bottom: 16px; }
     input { flex: 1; background: #0f1115; border: 1px solid #262a34; color: white; padding: 12px; border-radius: 10px; font-size: 0.95rem; outline: none; }
     ul { list-style: none; padding: 0; margin: 0; }
     li { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #12151b; border-radius: 10px; margin-bottom: 8px; }
+    li span { cursor: pointer; flex: 1; }
     li.done span { text-decoration: line-through; color: var(--muted); }
     .del { background: transparent; color: #ef4444; padding: 4px 8px; font-size: 0.85rem; }
   </style>
@@ -30,14 +38,31 @@
   <div class="app">
     <header>
       <h1>Kova</h1>
-      <span class="badge">v1.0 • Focus</span>
+      <span class="badge">v1.2 • Focus</span>
     </header>
     <div class="card">
-      <div style="text-align:center; color:var(--muted); font-size:0.85rem;">DEEP FOCUS SESSION</div>
+      <div style="text-align:center; color:var(--muted); font-size:0.85rem;" id="modeLabel">FOCUS SESSION</div>
       <div class="timer" id="display">25:00</div>
       <div class="controls">
         <button class="primary" id="startBtn" onclick="toggleTimer()">Start Focus</button>
         <button class="secondary" onclick="resetTimer()">Reset</button>
+      </div>
+      <div class="modes">
+        <button class="mode" id="mode-focus" onclick="setMode('focus')">Focus 25</button>
+        <button class="mode" id="mode-break" onclick="setMode('break')">Break 5</button>
+        <button class="mode" id="mode-deep" onclick="setMode('deep')">Deep 50</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-value" id="todayMinutes">0</div>
+          <div class="stat-label">Minutes today</div>
+        </div>
+        <div class="stat">
+          <div class="stat-value" id="streak">🔥 0</div>
+          <div class="stat-label">Day streak</div>
+        </div>
       </div>
     </div>
     <div class="card">
@@ -49,32 +74,166 @@
     </div>
   </div>
   <script>
-    let time = 25 * 60, timer = null;
+    const MODES = {
+      focus: { minutes: 25, label: 'FOCUS SESSION', btn: 'Start Focus' },
+      break: { minutes: 5, label: 'SHORT BREAK', btn: 'Start Break' },
+      deep:  { minutes: 50, label: 'DEEP FOCUS SESSION', btn: 'Start Deep Focus' }
+    };
+
+    let mode = localStorage.getItem('kova_mode');
+    if (!MODES[mode]) mode = 'focus';
+    let time = MODES[mode].minutes * 60;
+    let timer = null;
+    let endAt = 0;
+
+    let tasks = [];
+    try { tasks = JSON.parse(localStorage.getItem('kova_tasks')) || []; } catch (e) { tasks = []; }
+
+    let stats = {};
+    try { stats = JSON.parse(localStorage.getItem('kova_stats')) || {}; } catch (e) { stats = {}; }
+
+    function dateKey(d) {
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function calcStreak() {
+      const d = new Date();
+      if (!(stats[dateKey(d)] > 0)) d.setDate(d.getDate() - 1);
+      let count = 0;
+      while (stats[dateKey(d)] > 0) {
+        count++;
+        d.setDate(d.getDate() - 1);
+      }
+      return count;
+    }
+
+    function renderStats() {
+      document.getElementById('todayMinutes').textContent = stats[dateKey(new Date())] || 0;
+      document.getElementById('streak').textContent = '🔥 ' + calcStreak();
+    }
+
+    function recordSession() {
+      if (mode === 'break') return;
+      const key = dateKey(new Date());
+      stats[key] = (stats[key] || 0) + MODES[mode].minutes;
+      localStorage.setItem('kova_stats', JSON.stringify(stats));
+      renderStats();
+    }
+
     function updateDisplay() {
       const m = String(Math.floor(time / 60)).padStart(2, '0');
       const s = String(time % 60).padStart(2, '0');
-      document.getElementById('display').textContent = `${m}:${s}`;
+      document.getElementById('display').textContent = m + ':' + s;
     }
-    function toggleTimer() {
-      const btn = document.getElementById('startBtn');
-      if (timer) { clearInterval(timer); timer = null; btn.textContent = 'Resume'; }
-      else {
-        btn.textContent = 'Pause';
-        timer = setInterval(() => {
-          if (time > 0) { time--; updateDisplay(); }
-          else { clearInterval(timer); timer = null; alert('Focus session complete!'); resetTimer(); }
-        }, 1000);
+
+    function renderModes() {
+      for (const key in MODES) {
+        document.getElementById('mode-' + key).classList.toggle('active', key === mode);
+      }
+      document.getElementById('modeLabel').textContent = MODES[mode].label;
+      document.getElementById('startBtn').textContent = MODES[mode].btn;
+    }
+
+    function setMode(newMode) {
+      clearInterval(timer);
+      timer = null;
+      mode = newMode;
+      localStorage.setItem('kova_mode', mode);
+      time = MODES[mode].minutes * 60;
+      updateDisplay();
+      renderModes();
+    }
+
+    function tick() {
+      time = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
+      updateDisplay();
+      if (time <= 0) {
+        clearInterval(timer);
+        timer = null;
+        recordSession();
+        alert('Session complete!');
+        resetTimer();
       }
     }
-    function resetTimer() { clearInterval(timer); timer = null; time = 25 * 60; updateDisplay(); document.getElementById('startBtn').textContent = 'Start Focus'; }
+
+    function toggleTimer() {
+      const btn = document.getElementById('startBtn');
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+        time = Math.max(0, Math.round((endAt - Date.now()) / 1000));
+        btn.textContent = 'Resume';
+      } else {
+        endAt = Date.now() + time * 1000;
+        btn.textContent = 'Pause';
+        timer = setInterval(tick, 500);
+      }
+    }
+
+    function resetTimer() {
+      clearInterval(timer);
+      timer = null;
+      time = MODES[mode].minutes * 60;
+      updateDisplay();
+      document.getElementById('startBtn').textContent = MODES[mode].btn;
+    }
+
+    function saveTasks() {
+      localStorage.setItem('kova_tasks', JSON.stringify(tasks));
+    }
+
+    function renderTasks() {
+      const list = document.getElementById('taskList');
+      list.innerHTML = '';
+      tasks.forEach(function (task) {
+        const li = document.createElement('li');
+        if (task.done) li.classList.add('done');
+
+        const span = document.createElement('span');
+        span.textContent = task.text;
+        span.onclick = function () { toggleTask(task.id); };
+
+        const del = document.createElement('button');
+        del.className = 'del';
+        del.textContent = '✕';
+        del.onclick = function () { deleteTask(task.id); };
+
+        li.appendChild(span);
+        li.appendChild(del);
+        list.appendChild(li);
+      });
+    }
+
     function addTask() {
       const input = document.getElementById('taskInput');
-      if (!input.value.trim()) return;
-      const li = document.createElement('li');
-      li.innerHTML = `<span onclick="this.parentElement.classList.toggle('done')" style="cursor:pointer;flex:1;">${input.value}</span><button class="del" onclick="this.parentElement.remove()">✕</button>`;
-      document.getElementById('taskList').appendChild(li);
+      const text = input.value.trim();
+      if (!text) return;
+      tasks.push({ id: Date.now(), text: text, done: false });
+      saveTasks();
+      renderTasks();
       input.value = '';
     }
+
+    function toggleTask(id) {
+      tasks = tasks.map(function (t) { return t.id === id ? { id: t.id, text: t.text, done: !t.done } : t; });
+      saveTasks();
+      renderTasks();
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(function (t) { return t.id !== id; });
+      saveTasks();
+      renderTasks();
+    }
+
+    document.getElementById('taskInput').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') addTask();
+    });
+
+    updateDisplay();
+    renderModes();
+    renderTasks();
+    renderStats();
   </script>
 </body>
-</html>
+  </html>
