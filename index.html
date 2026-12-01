@@ -1,45 +1,75 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kova — Deep Focus & Tasks</title>
   <style>
-    :root { --bg: #0f1115; --card: #181b22; --accent: #6366f1; --text: #f3f4f6; --muted: #9ca3af; }
+    :root { --bg: #0f1115; --card: #181b22; --accent: #6366f1; --text: #f3f4f6; --muted: #9ca3af; --line: #262a34; --inner: #12151b; --inputbg: #0f1115; }
+    [data-theme="light"] { --bg: #f3f4f6; --card: #ffffff; --text: #111827; --muted: #6b7280; --line: #e5e7eb; --inner: #f3f4f6; --inputbg: #ffffff; }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); display: flex; justify-content: center; padding: 20px; }
     .app { width: 100%; max-width: 440px; }
     header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .header-right { display: flex; gap: 8px; align-items: center; }
     h1 { font-size: 1.5rem; margin: 0; letter-spacing: -0.5px; }
     .badge { background: rgba(99,102,241,0.15); color: #818cf8; padding: 4px 10px; border-radius: 99px; font-size: 0.75rem; font-weight: 600; }
-    .card { background: var(--card); border-radius: 16px; padding: 24px; margin-bottom: 16px; border: 1px solid #262a34; }
+    .icon-btn { background: var(--line); color: var(--text); padding: 6px 10px; font-size: 1rem; border-radius: 99px; }
+    .card { background: var(--card); border-radius: 16px; padding: 24px; margin-bottom: 16px; border: 1px solid var(--line); }
+    .card-title { font-size: 0.85rem; color: var(--muted); margin-bottom: 14px; font-weight: 600; }
     .timer { font-size: 3.5rem; font-weight: 700; text-align: center; margin: 10px 0 20px; font-variant-numeric: tabular-nums; }
+    .active-label { text-align: center; color: #818cf8; font-size: 0.85rem; margin-top: 6px; min-height: 1em; }
     .controls { display: flex; gap: 10px; justify-content: center; }
     button { border: none; border-radius: 10px; padding: 12px 20px; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: 0.2s; }
     .primary { background: var(--accent); color: white; flex: 1; }
-    .secondary { background: #262a34; color: var(--text); }
+    .secondary { background: var(--line); color: var(--text); }
     .modes { display: flex; gap: 8px; margin: 12px 0 4px; }
-    .mode { flex: 1; background: #12151b; color: var(--muted); padding: 10px 6px; font-size: 0.8rem; border: 1px solid #262a34; }
-    .mode.active { background: rgba(99,102,241,0.2); color: #a5b4fc; border-color: var(--accent); }
+    .mode { flex: 1; background: var(--inner); color: var(--muted); padding: 10px 6px; font-size: 0.8rem; border: 1px solid var(--line); }
+    .mode.active { background: rgba(99,102,241,0.2); color: #818cf8; border-color: var(--accent); }
     .stats { display: flex; gap: 12px; }
-    .stat { flex: 1; background: #12151b; border-radius: 12px; padding: 14px; text-align: center; }
+    .stat { flex: 1; background: var(--inner); border-radius: 12px; padding: 14px; text-align: center; }
     .stat-value { font-size: 1.6rem; font-weight: 700; }
     .stat-label { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+    .goal-text { font-size: 0.85rem; color: var(--muted); margin-top: 16px; text-align: center; }
+    .progress { height: 10px; background: var(--inner); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+    .progress-fill { height: 100%; width: 0; background: var(--accent); transition: width 0.4s; }
+    .bars { display: flex; gap: 8px; align-items: flex-end; height: 130px; }
+    .bar-col { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; }
+    .bar { width: 100%; background: var(--accent); border-radius: 6px 6px 2px 2px; min-height: 3px; }
+    .bar.zero { opacity: 0.25; }
+    .bar-val { font-size: 0.65rem; color: var(--muted); }
+    .bar-day { font-size: 0.7rem; color: var(--muted); }
+    .week-total { font-size: 0.85rem; color: var(--muted); text-align: center; margin-top: 14px; }
     .task-input { display: flex; gap: 8px; margin-bottom: 16px; }
-    input { flex: 1; background: #0f1115; border: 1px solid #262a34; color: white; padding: 12px; border-radius: 10px; font-size: 0.95rem; outline: none; }
+    input[type="text"], input[type="number"] { flex: 1; background: var(--inputbg); border: 1px solid var(--line); color: var(--text); padding: 12px; border-radius: 10px; font-size: 0.95rem; outline: none; }
     ul { list-style: none; padding: 0; margin: 0; }
-    li { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: #12151b; border-radius: 10px; margin-bottom: 8px; }
-    li span { cursor: pointer; flex: 1; }
+    li { display: flex; align-items: center; gap: 6px; padding: 12px; background: var(--inner); border-radius: 10px; margin-bottom: 8px; border: 1px solid transparent; }
+    li.active { border-color: var(--accent); }
+    li span { cursor: pointer; flex: 1; word-break: break-word; }
     li.done span { text-decoration: line-through; color: var(--muted); }
+    .mini { background: transparent; padding: 4px 6px; font-size: 1rem; opacity: 0.45; }
+    li.active .mini { opacity: 1; }
     .del { background: transparent; color: #ef4444; padding: 4px 8px; font-size: 0.85rem; }
+    .clear-btn { width: 100%; margin-top: 8px; font-size: 0.85rem; padding: 10px; }
+    .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 0.9rem; }
+    .row input[type="number"] { flex: 0 0 80px; width: 80px; text-align: center; padding: 8px; }
+    .row input[type="checkbox"] { width: 22px; height: 22px; }
+    .btn-row { display: flex; gap: 8px; margin-top: 8px; }
+    .btn-row button { flex: 1; font-size: 0.85rem; padding: 10px; }
+    #settingsCard { display: none; }
   </style>
 </head>
 <body>
   <div class="app">
     <header>
       <h1>Kova</h1>
-      <span class="badge">v1.2 • Focus</span>
+      <div class="header-right">
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()">🌙</button>
+        <button class="icon-btn" onclick="toggleSettings()">⚙️</button>
+        <span class="badge">v2.0</span>
+      </div>
     </header>
+
     <div class="card">
       <div style="text-align:center; color:var(--muted); font-size:0.85rem;" id="modeLabel">FOCUS SESSION</div>
       <div class="timer" id="display">25:00</div>
@@ -48,11 +78,13 @@
         <button class="secondary" onclick="resetTimer()">Reset</button>
       </div>
       <div class="modes">
-        <button class="mode" id="mode-focus" onclick="setMode('focus')">Focus 25</button>
-        <button class="mode" id="mode-break" onclick="setMode('break')">Break 5</button>
-        <button class="mode" id="mode-deep" onclick="setMode('deep')">Deep 50</button>
+        <button class="mode" id="mode-focus" onclick="setMode('focus')">Focus</button>
+        <button class="mode" id="mode-break" onclick="setMode('break')">Break</button>
+        <button class="mode" id="mode-deep" onclick="setMode('deep')">Deep</button>
       </div>
+      <div class="active-label" id="activeLabel"></div>
     </div>
+
     <div class="card">
       <div class="stats">
         <div class="stat">
@@ -64,34 +96,103 @@
           <div class="stat-label">Day streak</div>
         </div>
       </div>
+      <div class="goal-text" id="goalText"></div>
+      <div class="progress"><div class="progress-fill" id="goalFill"></div></div>
     </div>
+
+    <div class="card">
+      <div class="card-title">LAST 7 DAYS</div>
+      <div class="bars" id="weekBars"></div>
+      <div class="week-total" id="weekTotal"></div>
+    </div>
+
     <div class="card">
       <div class="task-input">
         <input type="text" id="taskInput" placeholder="What are you working on?" />
         <button class="primary" style="flex:0;" onclick="addTask()">Add</button>
       </div>
       <ul id="taskList"></ul>
+      <button class="secondary clear-btn" onclick="clearDone()">Clear completed</button>
+    </div>
+
+    <div class="card" id="settingsCard">
+      <div class="card-title">SETTINGS</div>
+      <div class="row"><span>Focus (min)</span><input type="number" id="setFocus" min="1" max="180" onchange="saveSettings()" /></div>
+      <div class="row"><span>Break (min)</span><input type="number" id="setBreak" min="1" max="180" onchange="saveSettings()" /></div>
+      <div class="row"><span>Deep focus (min)</span><input type="number" id="setDeep" min="1" max="180" onchange="saveSettings()" /></div>
+      <div class="row"><span>Daily goal (min)</span><input type="number" id="setGoal" min="1" max="1000" onchange="saveSettings()" /></div>
+      <div class="row"><span>Sound & vibration</span><input type="checkbox" id="setSound" onchange="saveSettings()" /></div>
+      <div class="row"><span>Auto-start break</span><input type="checkbox" id="setAuto" onchange="saveSettings()" /></div>
+      <div class="card-title" style="margin-top:20px;">BACKUP</div>
+      <div class="btn-row">
+        <button class="secondary" onclick="exportData()">Export</button>
+        <button class="secondary" onclick="importData()">Import</button>
+      </div>
     </div>
   </div>
+
   <script>
-    const MODES = {
-      focus: { minutes: 25, label: 'FOCUS SESSION', btn: 'Start Focus' },
-      break: { minutes: 5, label: 'SHORT BREAK', btn: 'Start Break' },
-      deep:  { minutes: 50, label: 'DEEP FOCUS SESSION', btn: 'Start Deep Focus' }
+    const LABELS = {
+      focus: { label: 'FOCUS SESSION', btn: 'Start Focus', name: 'Focus' },
+      break: { label: 'SHORT BREAK', btn: 'Start Break', name: 'Break' },
+      deep:  { label: 'DEEP FOCUS SESSION', btn: 'Start Deep Focus', name: 'Deep' }
     };
+    const DEFAULTS = { focus: 25, break: 5, deep: 50, goal: 100, sound: true, autoBreak: false, theme: 'dark' };
+
+    function load(key, fallback) {
+      try {
+        const v = JSON.parse(localStorage.getItem(key));
+        return v === null || v === undefined ? fallback : v;
+      } catch (e) { return fallback; }
+    }
+
+    let settings = Object.assign({}, DEFAULTS, load('kova_settings', {}));
+    if (!localStorage.getItem('kova_settings') && localStorage.getItem('kova_sound') === 'off') settings.sound = false;
 
     let mode = localStorage.getItem('kova_mode');
-    if (!MODES[mode]) mode = 'focus';
-    let time = MODES[mode].minutes * 60;
+    if (!LABELS[mode]) mode = 'focus';
+    let time = settings[mode] * 60;
     let timer = null;
     let endAt = 0;
+    let audioCtx = null;
 
-    let tasks = [];
-    try { tasks = JSON.parse(localStorage.getItem('kova_tasks')) || []; } catch (e) { tasks = []; }
+    let tasks = load('kova_tasks', []);
+    if (!Array.isArray(tasks)) tasks = [];
+    let stats = load('kova_stats', {});
+    let activeId = load('kova_active', null);
 
-    let stats = {};
-    try { stats = JSON.parse(localStorage.getItem('kova_stats')) || {}; } catch (e) { stats = {}; }
+    /* ---------- Sound ---------- */
+    function getAudio() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (e) {}
+      return audioCtx;
+    }
 
+    function notifyDone() {
+      if (!settings.sound) return;
+      try {
+        const ctx = getAudio();
+        [0, 0.35, 0.7].forEach(function (offset) {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = 880;
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          const t = ctx.currentTime + offset;
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.exponentialRampToValueAtTime(0.3, t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+          osc.start(t);
+          osc.stop(t + 0.3);
+        });
+      } catch (e) {}
+      if (navigator.vibrate) navigator.vibrate([300, 150, 300, 150, 300]);
+    }
+
+    /* ---------- Stats ---------- */
     function dateKey(d) {
       return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     }
@@ -107,31 +208,88 @@
       return count;
     }
 
-    function renderStats() {
-      document.getElementById('todayMinutes').textContent = stats[dateKey(new Date())] || 0;
-      document.getElementById('streak').textContent = '🔥 ' + calcStreak();
-    }
-
-    function recordSession() {
-      if (mode === 'break') return;
-      const key = dateKey(new Date());
-      stats[key] = (stats[key] || 0) + MODES[mode].minutes;
+    function saveStats() {
       localStorage.setItem('kova_stats', JSON.stringify(stats));
-      renderStats();
     }
 
+    function renderStats() {
+      const today = stats[dateKey(new Date())] || 0;
+      document.getElementById('todayMinutes').textContent = today;
+      document.getElementById('streak').textContent = '🔥 ' + calcStreak();
+      const pct = Math.min(100, Math.round(today / settings.goal * 100));
+      document.getElementById('goalFill').style.width = pct + '%';
+      document.getElementById('goalText').textContent =
+        'Daily goal: ' + today + ' / ' + settings.goal + ' min' + (today >= settings.goal ? ' ✅' : '');
+    }
+
+    function renderWeek() {
+      const box = document.getElementById('weekBars');
+      box.innerHTML = '';
+      const names = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+      const days = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        days.push(d);
+      }
+      const vals = days.map(function (d) { return stats[dateKey(d)] || 0; });
+      const max = Math.max(1, Math.max.apply(null, vals));
+      let total = 0;
+      days.forEach(function (d, i) {
+        total += vals[i];
+        const col = document.createElement('div');
+        col.className = 'bar-col';
+        const val = document.createElement('div');
+        val.className = 'bar-val';
+        val.textContent = vals[i] > 0 ? vals[i] : '';
+        const bar = document.createElement('div');
+        bar.className = 'bar' + (vals[i] === 0 ? ' zero' : '');
+        bar.style.height = Math.round(vals[i] / max * 80) + 'px';
+        const day = document.createElement('div');
+        day.className = 'bar-day';
+        day.textContent = names[d.getDay()];
+        col.appendChild(val);
+        col.appendChild(bar);
+        col.appendChild(day);
+        box.appendChild(col);
+      });
+      document.getElementById('weekTotal').textContent = 'Total this week: ' + total + ' min';
+    }
+
+    function recordSession(finished) {
+      if (finished === 'break') return;
+      const key = dateKey(new Date());
+      stats[key] = (stats[key] || 0) + settings[finished];
+      saveStats();
+      const task = tasks.find(function (t) { return t.id === activeId; });
+      if (task) {
+        task.sessions = (task.sessions || 0) + 1;
+        saveTasks();
+        renderTasks();
+      }
+      renderStats();
+      renderWeek();
+    }
+
+    /* ---------- Timer ---------- */
     function updateDisplay() {
       const m = String(Math.floor(time / 60)).padStart(2, '0');
       const s = String(time % 60).padStart(2, '0');
       document.getElementById('display').textContent = m + ':' + s;
+      document.title = timer ? m + ':' + s + ' · Kova' : 'Kova — Deep Focus & Tasks';
+    }
+
+    function setStartText(text) {
+      document.getElementById('startBtn').textContent = text;
     }
 
     function renderModes() {
-      for (const key in MODES) {
-        document.getElementById('mode-' + key).classList.toggle('active', key === mode);
+      for (const key in LABELS) {
+        const btn = document.getElementById('mode-' + key);
+        btn.classList.toggle('active', key === mode);
+        btn.textContent = LABELS[key].name + ' ' + settings[key];
       }
-      document.getElementById('modeLabel').textContent = MODES[mode].label;
-      document.getElementById('startBtn').textContent = MODES[mode].btn;
+      document.getElementById('modeLabel').textContent = LABELS[mode].label;
     }
 
     function setMode(newMode) {
@@ -139,47 +297,75 @@
       timer = null;
       mode = newMode;
       localStorage.setItem('kova_mode', mode);
-      time = MODES[mode].minutes * 60;
+      time = settings[mode] * 60;
       updateDisplay();
       renderModes();
+      setStartText(LABELS[mode].btn);
     }
 
     function tick() {
       time = Math.max(0, Math.ceil((endAt - Date.now()) / 1000));
-      updateDisplay();
       if (time <= 0) {
         clearInterval(timer);
         timer = null;
-        recordSession();
-        alert('Session complete!');
+        updateDisplay();
+        completeSession();
+        return;
+      }
+      updateDisplay();
+    }
+
+    function completeSession() {
+      const finished = mode;
+      recordSession(finished);
+      notifyDone();
+      alert('Session complete!');
+      if (finished === 'break') {
+        setMode('focus');
+      } else if (settings.autoBreak) {
+        setMode('break');
+        toggleTimer();
+      } else {
         resetTimer();
       }
     }
 
     function toggleTimer() {
-      const btn = document.getElementById('startBtn');
       if (timer) {
         clearInterval(timer);
         timer = null;
         time = Math.max(0, Math.round((endAt - Date.now()) / 1000));
-        btn.textContent = 'Resume';
+        setStartText('Resume');
+        updateDisplay();
       } else {
+        if (settings.sound) getAudio();
         endAt = Date.now() + time * 1000;
-        btn.textContent = 'Pause';
+        setStartText('Pause');
         timer = setInterval(tick, 500);
+        updateDisplay();
       }
     }
 
     function resetTimer() {
       clearInterval(timer);
       timer = null;
-      time = MODES[mode].minutes * 60;
+      time = settings[mode] * 60;
       updateDisplay();
-      document.getElementById('startBtn').textContent = MODES[mode].btn;
+      setStartText(LABELS[mode].btn);
     }
 
+    /* ---------- Tasks ---------- */
     function saveTasks() {
       localStorage.setItem('kova_tasks', JSON.stringify(tasks));
+    }
+
+    function saveActive() {
+      localStorage.setItem('kova_active', JSON.stringify(activeId));
+    }
+
+    function renderActiveLabel() {
+      const task = tasks.find(function (t) { return t.id === activeId; });
+      document.getElementById('activeLabel').textContent = task ? '🎯 ' + task.text : '';
     }
 
     function renderTasks() {
@@ -188,9 +374,15 @@
       tasks.forEach(function (task) {
         const li = document.createElement('li');
         if (task.done) li.classList.add('done');
+        if (task.id === activeId) li.classList.add('active');
+
+        const target = document.createElement('button');
+        target.className = 'mini';
+        target.textContent = '🎯';
+        target.onclick = function () { setActive(task.id); };
 
         const span = document.createElement('span');
-        span.textContent = task.text;
+        span.textContent = task.text + (task.sessions ? '  🍅' + task.sessions : '');
         span.onclick = function () { toggleTask(task.id); };
 
         const del = document.createElement('button');
@@ -198,42 +390,148 @@
         del.textContent = '✕';
         del.onclick = function () { deleteTask(task.id); };
 
+        li.appendChild(target);
         li.appendChild(span);
         li.appendChild(del);
         list.appendChild(li);
       });
+      renderActiveLabel();
+    }
+
+    function setActive(id) {
+      activeId = activeId === id ? null : id;
+      saveActive();
+      renderTasks();
     }
 
     function addTask() {
       const input = document.getElementById('taskInput');
       const text = input.value.trim();
       if (!text) return;
-      tasks.push({ id: Date.now(), text: text, done: false });
+      tasks.push({ id: Date.now(), text: text, done: false, sessions: 0 });
       saveTasks();
       renderTasks();
       input.value = '';
     }
 
     function toggleTask(id) {
-      tasks = tasks.map(function (t) { return t.id === id ? { id: t.id, text: t.text, done: !t.done } : t; });
+      tasks.forEach(function (t) { if (t.id === id) t.done = !t.done; });
       saveTasks();
       renderTasks();
     }
 
     function deleteTask(id) {
       tasks = tasks.filter(function (t) { return t.id !== id; });
+      if (activeId === id) { activeId = null; saveActive(); }
       saveTasks();
       renderTasks();
+    }
+
+    function clearDone() {
+      tasks = tasks.filter(function (t) { return !t.done; });
+      if (!tasks.some(function (t) { return t.id === activeId; })) { activeId = null; saveActive(); }
+      saveTasks();
+      renderTasks();
+    }
+
+    /* ---------- Settings & theme ---------- */
+    function persistSettings() {
+      localStorage.setItem('kova_settings', JSON.stringify(settings));
+    }
+
+    function fillSettingsUI() {
+      document.getElementById('setFocus').value = settings.focus;
+      document.getElementById('setBreak').value = settings.break;
+      document.getElementById('setDeep').value = settings.deep;
+      document.getElementById('setGoal').value = settings.goal;
+      document.getElementById('setSound').checked = settings.sound;
+      document.getElementById('setAuto').checked = settings.autoBreak;
+    }
+
+    function num(id, fallback, max) {
+      const v = parseInt(document.getElementById(id).value, 10);
+      if (isNaN(v) || v < 1) return fallback;
+      return Math.min(v, max);
+    }
+
+    function saveSettings() {
+      settings.focus = num('setFocus', settings.focus, 180);
+      settings.break = num('setBreak', settings.break, 180);
+      settings.deep = num('setDeep', settings.deep, 180);
+      settings.goal = num('setGoal', settings.goal, 1000);
+      settings.sound = document.getElementById('setSound').checked;
+      settings.autoBreak = document.getElementById('setAuto').checked;
+      persistSettings();
+      fillSettingsUI();
+      renderModes();
+      renderStats();
+      if (settings.sound) getAudio();
+      if (!timer) resetTimer();
+    }
+
+    function toggleSettings() {
+      const card = document.getElementById('settingsCard');
+      card.style.display = card.style.display === 'block' ? 'none' : 'block';
+      if (card.style.display === 'block') card.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', settings.theme);
+      document.getElementById('themeBtn').textContent = settings.theme === 'dark' ? '🌙' : '☀️';
+    }
+
+    function toggleTheme() {
+      settings.theme = settings.theme === 'dark' ? 'light' : 'dark';
+      persistSettings();
+      applyTheme();
+    }
+
+    /* ---------- Backup ---------- */
+    function exportData() {
+      const json = JSON.stringify({ app: 'kova', tasks: tasks, stats: stats, settings: settings });
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(json)
+          .then(function () { alert('Backup copied! Paste it somewhere safe.'); })
+          .catch(function () { prompt('Copy your backup:', json); });
+      } else {
+        prompt('Copy your backup:', json);
+      }
+    }
+
+    function importData() {
+      const raw = prompt('Paste your backup here:');
+      if (!raw) return;
+      try {
+        const d = JSON.parse(raw);
+        if (d.app !== 'kova') throw new Error('bad');
+        tasks = Array.isArray(d.tasks) ? d.tasks : [];
+        stats = d.stats && typeof d.stats === 'object' ? d.stats : {};
+        settings = Object.assign({}, DEFAULTS, d.settings || {});
+        activeId = null;
+        saveTasks(); saveStats(); persistSettings(); saveActive();
+        initUI();
+        alert('Backup restored!');
+      } catch (e) {
+        alert('Invalid backup.');
+      }
+    }
+
+    /* ---------- Start ---------- */
+    function initUI() {
+      applyTheme();
+      fillSettingsUI();
+      resetTimer();
+      renderModes();
+      renderTasks();
+      renderStats();
+      renderWeek();
     }
 
     document.getElementById('taskInput').addEventListener('keydown', function (e) {
       if (e.key === 'Enter') addTask();
     });
 
-    updateDisplay();
-    renderModes();
-    renderTasks();
-    renderStats();
+    initUI();
   </script>
 </body>
-  </html>
+</html>
