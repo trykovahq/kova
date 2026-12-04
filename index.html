@@ -1,95 +1,77 @@
-<!DOCTYPE html> <html lang="en"> <head> <meta charset="UTF-8" /> <meta name="viewport" content="width=device-width, initial-scale=1.0" /> <title>Kova — Free CV Builder</title> <style>:root { --bg: #0b0d11; --card: #151820; --in: #0f1117; --bd: #252a36; --ac: #6366f1; --txt: #f3f4f6; --mut: #9ca3af; --cv: #4f46e5; } * { box-sizing: border-box; font-family: system-ui, sans-serif; } body { margin: 0; background: var(--bg); color: var(--txt); padding: 14px; } .wrap { max-width: 1100px; margin: auto; } header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--bd); padding-bottom: 12px; margin-bottom: 16px; flex-wrap: wrap; gap: 8px; } h1 { margin: 0; font-size: 1.4rem; } button { border: none; border-radius: 8px; padding: 9px 14px; font-weight: 600; cursor: pointer; } .p-btn { background: var(--ac); color: #fff; } .s-btn { background: var(--card); color: var(--txt); border: 1px solid var(--bd); } .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; } @media (max-width: 850px) { .grid { grid-template-columns: 1fr; } } .box { background: var(--card); border: 1px solid var(--bd); border-radius: 14px; padding: 16px; } .lbl { font-size: 0.78rem; color: #818cf8; font-weight: 700; margin: 14px 0 6px; text-transform: uppercase; } input, textarea { width: 100%; background: var(--in); border: 1px solid var(--bd); color: #fff; padding: 9px; border-radius: 8px; margin-bottom: 8px; } textarea { min-height: 65px; resize: vertical; } .paper { background: #fff; color: #111; padding: 28px; border-radius: 6px; min-height: 650px; } .c-head { border-bottom: 2px solid var(--cv); padding-bottom: 10px; margin-bottom: 14px; } .c-name { font-size: 1.7rem; font-weight: 800; margin: 0; } .c-role { color: var(--cv); font-weight: 600; margin: 3px 0 6px; } .c-info { font-size: 0.82rem; color: #4b5563; } .c-sec h3 { font-size: 0.85rem; color: var(--cv); border-bottom: 1px solid #e5e7eb; padding-bottom: 3px; text-transform: uppercase; } .c-sec p { font-size: 0.88rem; line-height: 1.5; white-space: pre-line; color: #374151; } .tags { display: flex; flex-wrap: wrap; gap: 5px; } .tag { background: #f3f4f6; padding: 3px 9px; border-radius: 5px; font-size: 0.8rem; } @media print { body { background: #fff; padding: 0; } header, .editor-col { display: none !important; } .grid { display: block; } .paper { box-shadow: none; padding: 0; } } </style> </head><body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kova — Free Global CV & Resume Builder</title>
+  <meta name="description" content="Build a modern, ATS-friendly CV in 7 languages for free. Zero sign-up, photo support, instant PDF download." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
   <div class="wrap">
     <header>
-      <h1>Kova <span style="font-size:0.75rem;color:#818cf8;">CV Studio</span></h1>
-      <div>
-        <button class="s-btn" onclick="demo()">Sample</button>
-        <button class="s-btn" onclick="wipe()">Clear</button>
-        <button class="p-btn" onclick="window.print()">Download PDF</button>
+      <h1>Kova <span style="font-size:0.75rem;color:#818cf8;">Global CV</span></h1>
+      <div class="acts">
+        <select id="langSel" onchange="setLang(this.value)">
+          <option value="en">🇬🇧 English</option>
+          <option value="es">🇪🇸 Español</option>
+          <option value="fr">🇫🇷 Français</option>
+          <option value="de">🇩🇪 Deutsch</option>
+          <option value="it">🇮🇹 Italiano</option>
+          <option value="ru">🇷🇺 Русский</option>
+          <option value="tr">🇹🇷 Türkçe</option>
+        </select>
+        <button class="s-btn" onclick="demo()" id="bDemo">Sample</button>
+        <button class="d-btn" onclick="wipe()" id="bClear">Clear</button>
+        <button class="p-btn" onclick="window.print()" id="bPdf">Download PDF</button>
       </div>
-    </header>
-    <div class="grid">
+    </header><div class="grid">
       <div class="box editor-col">
-        <div class="lbl" style="margin-top:0;">Theme Color</div>
-        <div style="display:flex;gap:8px;margin-bottom:10px;">
-          <button style="background:#4f46e5;width:26px;height:26px;border-radius:50%;" onclick="col('#4f46e5')"></button>
-          <button style="background:#0f172a;width:26px;height:26px;border-radius:50%;" onclick="col('#0f172a')"></button>
-          <button style="background:#059669;width:26px;height:26px;border-radius:50%;" onclick="col('#059669')"></button>
-          <button style="background:#dc2626;width:26px;height:26px;border-radius:50%;" onclick="col('#dc2626')"></button>
+        <div class="bar">
+          <div class="tpls">
+            <button class="t-btn active" onclick="setTpl('mod', this)">Modern</button>
+            <button class="t-btn" onclick="setTpl('exec', this)">Executive</button>
+            <button class="t-btn" onclick="setTpl('min', this)">Minimal</button>
+          </div>
+          <div class="dots">
+            <div class="dot active" style="background:#4f46e5;" onclick="col('#4f46e5',this)"></div>
+            <div class="dot" style="background:#0f172a;" onclick="col('#0f172a',this)"></div>
+            <div class="dot" style="background:#059669;" onclick="col('#059669',this)"></div>
+            <div class="dot" style="background:#dc2626;" onclick="col('#dc2626',this)"></div>
+            <div class="dot" style="background:#0284c7;" onclick="col('#0284c7',this)"></div>
+          </div>
         </div>
-        <div class="lbl">Personal Info</div>
+        <div class="lbl" id="lPhoto">Profile Photo (Optional)</div>
+        <input type="file" accept="image/*" onchange="loadImg(event)" style="padding:6px;font-size:0.8rem;" />
+        <div class="lbl" id="lPers">Personal Info</div>
         <input id="fName" placeholder="Full Name" oninput="run()" />
-        <input id="fRole" placeholder="Job Title (e.g. Software Developer)" oninput="run()" />
+        <input id="fRole" placeholder="Target Job Title" oninput="run()" />
         <input id="fInfo" placeholder="Email • Phone • City, Country" oninput="run()" />
-        <div class="lbl">Summary</div>
-        <textarea id="fSum" placeholder="Short professional summary..." oninput="run()"></textarea>
-        <div class="lbl">Work Experience</div>
+        <div class="lbl" id="lSum">Professional Summary</div>
+        <textarea id="fSum" placeholder="Short summary..." oninput="run()"></textarea>
+        <div class="lbl" id="lExp">Work Experience</div>
         <textarea id="fExp" placeholder="Company — Role (2024 - Present)&#10;• Key achievement..." oninput="run()"></textarea>
-        <div class="lbl">Education</div>
+        <div class="lbl" id="lEdu">Education</div>
         <textarea id="fEdu" placeholder="University — Degree (2020 - 2024)" oninput="run()"></textarea>
-        <div class="lbl">Skills (comma separated)</div>
+        <div class="lbl" id="lSki">Skills (comma separated)</div>
         <input id="fSki" placeholder="Python, Design, Communication, Leadership" oninput="run()" />
-      </div><div class="paper">
+      </div><div class="paper" id="cvPaper">
         <div class="c-head">
-          <h2 class="c-name" id="oName">Your Full Name</h2>
-          <div class="c-role" id="oRole">Target Job Title</div>
-          <div class="c-info" id="oInfo">email@domain.com • +1 234 567 890 • City</div>
+          <img id="oImg" class="c-photo" />
+          <div>
+            <h2 class="c-name" id="oName">Your Full Name</h2>
+            <div class="c-role" id="oRole">Target Job Title</div>
+            <div class="c-info" id="oInfo">email@domain.com • +1 234 567 890 • City</div>
+          </div>
         </div>
-        <div class="c-sec"><h3>Summary</h3><p id="oSum">Motivated professional with strong problem-solving skills and experience delivering quality results.</p></div>
-        <div class="c-sec"><h3>Experience</h3><p id="oExp">Company Name — Role (2024 - Present)&#10;• Improved team workflow and delivered key projects.</p></div>
-        <div class="c-sec"><h3>Education</h3><p id="oEdu">University Name — Bachelor's Degree (2020 - 2024)</p></div>
-        <div class="c-sec"><h3>Skills</h3><div class="tags" id="oSki"><span class="tag">Communication</span><span class="tag">Teamwork</span></div></div>
+        <div class="c-sec"><h3 id="hSum">Summary</h3><p id="oSum">Motivated professional with strong problem-solving skills and experience delivering quality results.</p></div>
+        <div class="c-sec"><h3 id="hExp">Experience</h3><p id="oExp">Company Name — Role (2024 - Present)&#10;• Improved team workflow and delivered key projects.</p></div>
+        <div class="c-sec"><h3 id="hEdu">Education</h3><p id="oEdu">University Name — Bachelor's Degree (2020 - 2024)</p></div>
+        <div class="c-sec"><h3 id="hSki">Skills</h3><div class="tags" id="oSki"><span class="tag">Communication</span><span class="tag">Teamwork</span></div></div>
       </div>
     </div>
   </div>
-  <script>
-    const ids = ['Name', 'Role', 'Info', 'Sum', 'Exp', 'Edu', 'Ski'];
-    window.onload = () => { ids.forEach(k => { const v = localStorage.getItem('kv_' + k); if (v) document.getElementById('f' + k).value = v; }); run(); };
-    function col(c) { document.documentElement.style.setProperty('--cv', c); }
-    function run() {
-      ids.forEach(k => localStorage.setItem('kv_' + k, document.getElementById('f' + k).value));
-      document.getElementById('oName').textContent = document.getElementById('fName').value || 'Your Full Name';
-      document.getElementById('oRole').textContent = document.getElementById('fRole').value || 'Target Job Title';
-      document.getElementById('oInfo').textContent = document.getElementById('fInfo').value || 'email@domain.com • +1 234 567 890 • City';
-      document.getElementById('oSum').textContent = document.getElementById('fSum').value || 'Motivated professional with strong problem-solving skills and experience delivering quality results.';
-      document.getElementById('oExp').textContent = document.getElementById('fExp').value || 'Company Name — Role (2024 - Present)\n• Improved team workflow and delivered key projects.';
-      document.getElementById('oEdu').textContent = document.getElementById('fEdu').value || 'University Name — Bachelor\'s Degree (2020 - 2024)';
-      const box = document.getElementById('oSki'); box.innerHTML = '';
-      const arr = document.getElementById('fSki').value ? document.getElementById('fSki').value.split(',') : ['Communication', 'Teamwork'];
-      arr.forEach(s => { if (s.trim()) { const sp = document.createElement('span'); sp.className = 'tag'; sp.textContent = s.trim(); box.appendChild(sp); } });
-    }
-    function demo() {
-      document.getElementById('fName').value = 'Daniel Carter'; document.getElementById('fRole').value = 'Product Designer';
-      document.getElementById('fInfo').value = 'daniel@email.com • +1 415 890 2311 • San Francisco, USA';
-      document.getElementById('fSum').value = 'Creative Product Designer with 4+ years of experience building clean user interfaces.';
-      document.getElementById('fExp').value = 'CloudFlow — Lead Designer (2023 - Present)\n• Boosted user engagement by 40% across web and mobile.';
-      document.getElementById('fEdu').value = 'University of California — B.A. Interaction Design (2018 - 2022)';
-      document.getElementById('fSki').value = 'UI/UX Design, Figma, HTML/CSS, Prototyping, Leadership'; run();
-    }
-    function wipe() { if (confirm('Clear all?')) { ids.forEach(k => { document.getElementById('f' + k).value = ''; localStorage.removeItem('kv_' + k); }); run(); } }
-  </script>
-</body>
-</html>function run() {
-      ids.forEach(k => localStorage.setItem('kv3_' + k, document.getElementById('f' + k).value));
-      document.getElementById('oName').textContent = document.getElementById('fName').value || 'Your Full Name';
-      document.getElementById('oRole').textContent = document.getElementById('fRole').value || 'Target Job Title';
-      document.getElementById('oInfo').textContent = document.getElementById('fInfo').value || 'email@domain.com • +1 234 567 890 • City';
-      document.getElementById('oSum').textContent = document.getElementById('fSum').value || 'Motivated professional with strong problem-solving skills and experience delivering quality results.';
-      document.getElementById('oExp').textContent = document.getElementById('fExp').value || 'Company Name — Role (2024 - Present)\n• Improved team workflow and delivered key projects.';
-      document.getElementById('oEdu').textContent = document.getElementById('fEdu').value || 'University Name — Bachelor\'s Degree (2020 - 2024)';
-      const box = document.getElementById('oSki'); box.innerHTML = '';
-      const arr = document.getElementById('fSki').value ? document.getElementById('fSki').value.split(',') : ['Communication', 'Teamwork'];
-      arr.forEach(s => { if (s.trim()) { const sp = document.createElement('span'); sp.className = 'tag'; sp.textContent = s.trim(); box.appendChild(sp); } });
-    }
-    function demo() {
-      document.getElementById('fName').value = 'Daniel Carter'; document.getElementById('fRole').value = 'Product Designer';
-      document.getElementById('fInfo').value = 'daniel@email.com • +1 415 890 2311 • San Francisco, USA';
-      document.getElementById('fSum').value = 'Creative Product Designer with 4+ years of experience building clean user interfaces.';
-      document.getElementById('fExp').value = 'CloudFlow — Lead Designer (2023 - Present)\n• Boosted user engagement by 40% across web and mobile.';
-      document.getElementById('fEdu').value = 'University of California — B.A. Interaction Design (2018 - 2022)';
-      document.getElementById('fSki').value = 'UI/UX Design, Figma, HTML/CSS, Prototyping, Leadership'; run();
-    }
-    function wipe() { if (confirm('Clear all?')) { ids.forEach(k => { document.getElementById('f' + k).value = ''; localStorage.removeItem('kv3_' + k); }); document.getElementById('oImg').style.display='none'; run(); } }
-  </script>
+  <script src="langs.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
